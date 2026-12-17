@@ -1,0 +1,85 @@
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { disableSSG, toSSG } from "hono/ssg";
+import { app } from "./app.tsx";
+import { CODE_BLOCKS } from "./code_blocks/mod.ts";
+import { HEADING_LINKS } from "./heading_links/mod.ts";
+import { markdownToHtml } from "./markdown/mod.ts";
+
+// A page with no code block or heading, so the asset tests don't depend on what home.md holds.
+app.get(
+  "/__plain",
+  disableSSG(),
+  (c) => c.render("plain", { title: "Plain" }),
+);
+
+Deno.test("the home page renders home.md", async () => {
+  const markdown = await Deno.readTextFile(
+    new URL("../content/home.md", import.meta.url),
+  );
+  const res = await app.request("/");
+  assertEquals(res.status, 200);
+  assertStringIncludes(
+    await res.text(),
+    `<main>${await markdownToHtml(markdown)}</main>`,
+  );
+});
+
+Deno.test("the style guide renders its Markdown in the live app", async () => {
+  const res = await app.request("/styleguide");
+  assertEquals(res.status, 200);
+  const html = await res.text();
+  assertStringIncludes(
+    html,
+    '<h2 id="code">Code<a href="#code" class="heading-link"',
+  );
+  assertStringIncludes(html, '<pre class="shiki site"');
+  assertStringIncludes(html, "<kbd>Ctrl</kbd>");
+});
+
+Deno.test("the build writes only static HTML: no style guide, parser, or loaded script", async () => {
+  // An in-memory file system: toSSG reports every path and content it would write.
+  const written = new Map<string, string>();
+  const fs = {
+    writeFile: (path: string, data: string | Uint8Array) => {
+      written.set(
+        path,
+        typeof data === "string" ? data : new TextDecoder().decode(data),
+      );
+      return Promise.resolve();
+    },
+    mkdir: () => Promise.resolve(),
+  };
+  const result = await toSSG(app, fs, { dir: "dist" });
+  assert(result.success, String(result.error));
+  assertEquals([...written.keys()], ["dist/index.html"]);
+  for (const html of written.values()) {
+    assert(!/<script[^>]*\ssrc=/.test(html), "a page loads an external script");
+    assert(
+      !/markdown-it|\.wasm/.test(html),
+      "a page references the Markdown parser",
+    );
+  }
+});
+
+for (
+  const [path, expected] of [["/__plain", false], [
+    "/styleguide",
+    true,
+  ]] as const
+) {
+  for (
+    const [feature, asset] of [
+      ["code-block CSS", CODE_BLOCKS.css],
+      ["code-block script", CODE_BLOCKS.script],
+      ["heading-link CSS", HEADING_LINKS.css],
+      ["heading-link script", HEADING_LINKS.script],
+    ]
+  ) {
+    Deno.test(`${path} includes ${feature} only when used`, async () => {
+      const res = await app.request(path);
+      assertEquals(res.status, 200);
+      const html = await res.text();
+      assertEquals(html.includes(asset), expected);
+    });
+  }
+}
