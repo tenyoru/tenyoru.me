@@ -1,0 +1,91 @@
+# tenyoru.me
+
+The source of https://tenyoru.me/, a personal engineering blog and portfolio, written in
+TypeScript on Deno: a Hono app whose routes render JSX pages, written out as static HTML by
+Hono's SSG helper. It is a fresh start replacing the Hugo site in `../site-codeberg`
+(`github.com/tenyoru/site`): borrow working pieces from there one at a time, only what the new
+design uses, never a directory wholesale.
+
+This file is loaded into every agent session, so it holds only commands and pointers.
+
+Always:
+
+- Commit or push only when the owner asks.
+- No copyleft (GPL, LGPL, AGPL, MPL) code or dependencies; a new dependency needs the owner's
+  yes.
+- Temporary files go under `.scratch/`, never `/tmp`.
+
+While working, keep the session small: read a line range instead of a whole file, send long
+output into `.scratch/` and `grep` it, and do not re-run a check whose inputs did not change.
+When a check fails twice for the same reason, stop, state the cause, then change the approach
+or ask the owner.
+
+## Layout
+
+- `src/app.tsx` holds the Hono app and its routes; `src/layout.tsx` the HTML around every page.
+  The layout renders the body first and includes a feature's assets only where they are used.
+- `content/` holds the pages' Markdown; `content/home.md` is the home page (the `/` route).
+- Each part of the page with its own styles and browser code is a folder whose `mod.ts` exports a
+  `Feature` (`src/feature.ts`): its CSS, its script, and the markup that marks a page as using it.
+  A new feature also goes into the list in `src/layout.tsx`.
+  - `src/page/`: the fixed page width, zoom (`zoom.client.ts`) and width handle (`box.client.ts`).
+  - `src/selection/`: the custom text selection.
+  - `src/heading_links/`: a `#` after a hovered heading; a click on it copies its address.
+  - `src/code_blocks/`: copy button, scrollbar, line selection with its link/copy menu, and
+    keeping a text selection inside the block it began in.
+- `src/theme.ts` owns tokens and plain-element styles.
+- A `*.client.ts` file is browser code. It exports one function that uses nothing from outside
+  itself, because `inline` ships the function's source text in the page; a shared helper is passed
+  as an argument. Only `import type` is allowed. `src/feature_test.ts` checks that rule.
+- `src/markdown/mod.ts` exports `markdownToHtml`: markdown-it (`npm:markdown-it`) with the
+  footnote and task-list plugins, smart punctuation, and raw HTML. Links to other sites and
+  `mailto:` links open in a new tab (raw HTML `<a>` tags are left as written). The parser runs only
+  at render time; `src/app_test.ts` checks that built pages hold no script `src` and no trace
+  of it.
+- `src/markdown/headings.ts` gives every heading an id (a slug of its text, or the `{#id}` written
+  after it) and, except the h1, a link to itself. `{#id}` is its own rule there, not
+  markdown-it-attrs, which deletes a trailing `{...}` from any paragraph.
+- `src/markdown/highlight.ts` colors code blocks at render time with Shiki (`npm:shiki`): static
+  spans. The theme in `code_theme.ts` follows tonsky.me/blog/syntax-highlighting: comments,
+  strings, constants, and top-level definitions in four `--code-*` colors (a diff's added lines in
+  the string green, removed ones in `--code-error`); keywords, variables, and calls plain;
+  punctuation dim. A new language may need its definition scopes added to the theme. Blocks in
+  programming languages get line numbers linking to per-line ids (`code-<n>-<line>`, or
+  `<name>-<line>` for a fence written `` ```ts {#name} ``). Shiki reads
+  `VSCODE_TEXTMATE_DEBUG`, hence `--allow-env` on every Deno command that renders pages.
+- `content/styleguide.md` is the dev-only `/styleguide` page: every element the site renders, through
+  the real Markdown pipeline. `disableSSG()` keeps it out of `dist/` (`src/app_test.ts` checks
+  that); `deno fmt` skips it, since it would reflow the test content in its code blocks.
+- `src/build.ts` writes each route of the app into `dist/` with `toSSG` from `@hono/deno`
+  (not the deprecated `hono/deno`, removed in Hono v5).
+- `src/dev.ts` serves the live app for `just up` and adds a reload script to its HTML pages;
+  built pages never contain it. The script polls `/__reload` for the server's start-up id: a
+  held-open stream would block `deno serve --watch` from restarting.
+
+Code reads without long comments: at most 3 lines each, one where one does, and only for what a
+change would otherwise break (a browser quirk, an ordering). Prefer a clear name.
+
+## Commands
+
+- `flake.nix` pins the toolchain through devenv (`devenv.nix`): Deno, just, and nixfmt.
+- Recipes enter the pinned shell themselves; `just shell` (or `nix develop --no-pure-eval`)
+  enters it. A devenv flake shell fails to evaluate without `--no-pure-eval`. Nix sees only
+  files Git tracks or has staged: `git add` a new file `flake.nix` reads before a recipe can
+  use it.
+- `just fmt` formats TypeScript, Markdown, and Nix (`just fmt-check` checks); `just lint` runs
+  `deno lint`; `just typecheck` runs `deno check`.
+- `deno.json` makes the root a Deno workspace (bare `deno fmt` refuses to run without one) and
+  keeps `.devenv/` and `.scratch/` out of every Deno command.
+- `just test [args]` runs `deno test` (tests sit beside the code as `*_test.ts`).
+- `just up` runs `devenv up`: the processes in `devenv.nix`, now the dev server on
+  http://localhost:8000 (`deno serve` on `src/dev.ts`, watching `src/` and `content/`); an open
+  page reloads after each change. Its process-compose TUI needs a terminal; without one it exits with `open /dev/tty`.
+- `just build` writes the static site into `dist/` (ignored by Git).
+- `just check` is the gate: formatting (Deno, Nix), `deno lint`, types, tests, and the flake.
+
+## Repository
+
+- `.gitignore` ignores everything except what it lists. A new top-level file or directory, and
+  a new kind of file inside a listed tree, needs an entry. Never `!*/` or `!**`.
+- Keep the working checklist in `TODO.md`, ignored and never committed.
+- Keep this file short: it holds only what every session needs.
