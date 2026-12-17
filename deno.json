@@ -1,0 +1,21 @@
+{
+  "imports": {
+    "@hono/deno": "jsr:@hono/deno@^1.0.3",
+    "@std/assert": "jsr:@std/assert@^1.0.19",
+    "@types/markdown-it": "npm:@types/markdown-it@^14.2.0",
+    "hono": "jsr:@hono/hono@^4.13.23",
+    "markdown-it": "npm:markdown-it@^15.0.3",
+    "markdown-it-footnote": "npm:markdown-it-footnote@^4.0.0",
+    "markdown-it-task-lists": "npm:markdown-it-task-lists@^2.1.1",
+    "shiki": "npm:shiki@^4.6.0"
+  },
+  "compilerOptions": {
+    "jsx": "precompile",
+    "jsxImportSource": "hono/jsx"
+  },
+  "exclude": [".devenv/", ".scratch/", "dist/"],
+  "fmt": {
+    "proseWrap": "preserve",
+    "exclude": ["content/styleguide.md"]
+  }
+}

@@ -1,0 +1,20 @@
+# Everything is ignored unless it is listed here. A new top-level file or directory, and a new
+# kind of file inside a listed tree, needs an entry. Never re-include every directory.
+*
+
+!.gitignore
+!AGENTS.md
+!justfile
+!flake.nix
+!flake.lock
+!devenv.nix
+!deno.json
+!deno.lock
+
+!src/
+!src/**/
+!src/**/*.ts
+!src/**/*.tsx
+
+!content/
+!content/*.md
