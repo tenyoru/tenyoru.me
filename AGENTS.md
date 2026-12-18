@@ -25,6 +25,8 @@ or ask the owner.
 - `src/app.tsx` holds the Hono app and its routes; `src/layout.tsx` the HTML around every page.
   The layout renders the body first and includes a feature's assets only where they are used.
 - `content/` holds the pages' Markdown; `content/home.md` is the home page (the `/` route).
+- `static/` is served at the root as is: pictures and `.js` animations with what they
+  import.
 - Each part of the page with its own styles and browser code is a folder whose `mod.ts` exports a
   `Feature` (`src/feature.ts`): its CSS, its script, and the markup that marks a page as using it.
   A new feature also goes into the list in `src/layout.tsx`.

@@ -18,3 +18,13 @@
 
 !content/
 !content/*.md
+
+!static/
+!static/**/
+!static/**/*.avif
+!static/**/*.ico
+!static/**/*.jpg
+!static/**/*.js
+!static/**/*.png
+!static/**/*.svg
+!static/**/*.webp

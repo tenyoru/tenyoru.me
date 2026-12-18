@@ -1,4 +1,5 @@
 // Poll because deno --watch waits for open connections, so a stream blocks restarts.
+import { serveStatic } from "@hono/deno";
 import { app } from "./app.tsx";
 import { reload } from "./reload.client.ts";
 import { inline } from "./feature.ts";
@@ -6,6 +7,8 @@ import { inline } from "./feature.ts";
 const BOOT = crypto.randomUUID();
 
 const RELOAD = `<script>${inline(reload, BOOT)}</script>`;
+
+app.use(serveStatic({ root: "static" }));
 
 export default {
   async fetch(req: Request): Promise<Response> {
