@@ -43,6 +43,7 @@ export function headings(md: MarkdownIt): void {
       link.attrSet("href", "#" + id);
       link.attrSet("class", "heading-link");
       link.attrSet("aria-label", "Link to this section");
+      link.attrSet("data-copied", "link copied");
       inline.children?.push(link, new state.Token("link_close", "a", -1));
     }
   });

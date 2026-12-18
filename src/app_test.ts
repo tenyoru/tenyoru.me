@@ -3,6 +3,7 @@ import { disableSSG, toSSG } from "hono/ssg";
 import { app } from "./app.tsx";
 import { POSTS } from "./blog/posts.ts";
 import { CODE_BLOCKS } from "./code_blocks/mod.ts";
+import { COPY_LINK } from "./copy_link/mod.ts";
 import { HEADING_LINKS } from "./heading_links/mod.ts";
 import { homeSections } from "./home/mod.tsx";
 import { markdownToHtml } from "./markdown/mod.ts";
@@ -116,7 +117,8 @@ for (
       ["code-block CSS", CODE_BLOCKS.css],
       ["code-block script", CODE_BLOCKS.script],
       ["heading-link CSS", HEADING_LINKS.css],
-      ["heading-link script", HEADING_LINKS.script],
+      ["copy-link CSS", COPY_LINK.css],
+      ["copy-link script", COPY_LINK.script],
     ]
   ) {
     Deno.test(`${path} includes ${feature} only when used`, async () => {

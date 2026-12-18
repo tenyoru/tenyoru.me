@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 
-export function headingLinks() {
+export function copyLinks() {
   addEventListener("click", async (e) => {
     const link = e.target instanceof Element
-      ? e.target.closest<HTMLAnchorElement>(".heading-link")
+      ? e.target.closest<HTMLAnchorElement>("a[data-copied]")
       : null;
     if (
       !link || !navigator.clipboard || e.button || e.ctrlKey || e.metaKey ||
@@ -19,6 +19,7 @@ export function headingLinks() {
     try {
       await navigator.clipboard.writeText(link.href);
     } catch {
+      location.href = link.href;
       return;
     }
     const page = document.querySelector<HTMLElement>(".page")!;
@@ -27,10 +28,16 @@ export function headingLinks() {
     const note = document.createElement("div");
     note.className = "copied-note";
     note.setAttribute("role", "status");
-    note.textContent = "link copied";
-    note.style.left = (at.x - box.left) / k + "px";
+    note.textContent = link.dataset.copied!;
     note.style.top = (at.y - box.top) / k + "px";
     page.append(note);
+    // The note is centered on its left; a link at the page's edge would push it outside.
+    const half = note.offsetWidth / 2;
+    const edge = parseFloat(getComputedStyle(page).paddingLeft) + half;
+    note.style.left = Math.max(
+      edge,
+      Math.min(page.offsetWidth - edge, (at.x - box.left) / k),
+    ) + "px";
     setTimeout(() => note.remove(), 1200);
   });
 }

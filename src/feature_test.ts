@@ -1,8 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { BLOG } from "./blog/mod.tsx";
 import { CODE_BLOCKS } from "./code_blocks/mod.ts";
+import { COPY_LINK } from "./copy_link/mod.ts";
 import { inline } from "./feature.ts";
-import { HEADING_LINKS } from "./heading_links/mod.ts";
 import { NAVIGATION } from "./navigation/mod.ts";
 import { PAGE } from "./page/mod.ts";
 import { reload } from "./reload.client.ts";
@@ -38,7 +38,7 @@ Deno.test("inlined client scripts are valid JavaScript", () => {
       PAGE.script,
       SELECTION.script,
       CODE_BLOCKS.script,
-      HEADING_LINKS.script,
+      COPY_LINK.script,
       BLOG.script,
       SIDE.script,
       NAVIGATION.script,

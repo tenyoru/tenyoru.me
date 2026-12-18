@@ -2,7 +2,7 @@ import { assertEquals } from "@std/assert";
 import { markdownToHtml } from "./mod.ts";
 
 const heading = (level: number, id: string, inner: string) =>
-  `<h${level} id="${id}">${inner}<a href="#${id}" class="heading-link" aria-label="Link to this section"></a></h${level}>\n`;
+  `<h${level} id="${id}">${inner}<a href="#${id}" class="heading-link" aria-label="Link to this section" data-copied="link copied"></a></h${level}>\n`;
 
 Deno.test("a heading gets an id made from its text, and a link after it unless it is the title", async () => {
   assertEquals(await markdownToHtml("# Title"), '<h1 id="title">Title</h1>\n');

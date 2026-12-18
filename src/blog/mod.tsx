@@ -7,9 +7,14 @@ const PostDate = ({ date }: { date: string }) => (
   <time class="post-date" datetime={date}>{date}</time>
 );
 
-// The section's label and the feed icon are one link to the feed.
+// The section's label and the feed icon are one link; a click copies the feed's address.
 export const FeedLabel = ({ heading }: { heading: string }) => (
-  <a class="post-label" href="/index.xml" title="RSS feed">
+  <a
+    class="post-label"
+    href="/index.xml"
+    title="Copy the RSS feed's address"
+    data-copied="copied"
+  >
     {raw(heading)}
     <svg viewBox="0 0 10 10" aria-hidden="true">
       <circle cx="1.4" cy="8.6" r="1.4" />

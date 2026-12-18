@@ -3,6 +3,7 @@ import { jsxRenderer } from "hono/jsx-renderer";
 import { BLOG } from "./blog/mod.tsx";
 import { CODE_BLOCKS } from "./code_blocks/mod.ts";
 import type { Feature } from "./feature.ts";
+import { COPY_LINK } from "./copy_link/mod.ts";
 import { HEADING_LINKS } from "./heading_links/mod.ts";
 import { HOME } from "./home/mod.tsx";
 import { NAVIGATION } from "./navigation/mod.ts";
@@ -26,6 +27,7 @@ const FEATURES: Feature[] = [
   SELECTION,
   CODE_BLOCKS,
   HEADING_LINKS,
+  COPY_LINK,
   HOME,
   BLOG,
   SIDE,

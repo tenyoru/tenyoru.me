@@ -36,7 +36,9 @@ or ask the owner.
   A new feature also goes into the list in `src/layout.tsx`.
   - `src/page/`: the fixed page width, zoom (`zoom.client.ts`) and width handle (`box.client.ts`).
   - `src/selection/`: the custom text selection.
-  - `src/heading_links/`: a `#` after a hovered heading; a click on it copies its address.
+  - `src/heading_links/`: a `#` after a hovered heading.
+  - `src/copy_link/`: a click on a link with `data-copied` (a heading's `#`, the feed button)
+    copies its address and shows that text as a note.
   - `src/home/`: the home page's layout, a small label per section beside its content.
   - `src/blog/`: the list of articles on the home page, the article page, and the RSS feed
     (`feed.ts`), served at the old site's addresses `/index.xml` and `/blog/index.xml`. A long list scrolls
