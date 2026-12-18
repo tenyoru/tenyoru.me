@@ -120,6 +120,8 @@ export function box(pageWidth: number, pageZoom: number) {
     });
     addEventListener("keydown", (event) => {
       if (!event.ctrlKey && !event.metaKey) return;
+      // Not cancelled, so the browser also returns its own zoom to 100%.
+      if (event.key === "0") return setWidth(0.5, true);
       let step = 0;
       if (event.key === "+" || event.key === "=") step = 0.05;
       else if (event.key === "-" || event.key === "_") step = -0.05;
@@ -128,6 +130,12 @@ export function box(pageWidth: number, pageZoom: number) {
         setWidth(widthFraction + step, true);
       }
     });
+    addEventListener("wheel", (event) => {
+      if (!event.ctrlKey && !event.metaKey || !event.deltaY) return;
+      // A touchpad pinch arrives as many small Ctrl+wheel events; a wheel notch is one large one.
+      const step = Math.min(0.05, Math.max(-0.05, -event.deltaY * 0.005));
+      setWidth(widthFraction + step, true);
+    }, { passive: true });
     document.body.append(handle);
   });
 }
