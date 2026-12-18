@@ -7,7 +7,7 @@ export function copyButton(
   button: typeof clipboardButton,
   lineText: typeof textOfLine,
 ) {
-  addEventListener("DOMContentLoaded", () => {
+  addEventListener("contentready", () => {
     const codeText = (pre: HTMLElement) => {
       const lines = [...pre.querySelectorAll(".line")];
       return lines.length

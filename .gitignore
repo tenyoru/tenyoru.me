@@ -18,6 +18,8 @@
 
 !content/
 !content/*.md
+!content/blog/
+!content/blog/*.md
 
 !static/
 !static/**/

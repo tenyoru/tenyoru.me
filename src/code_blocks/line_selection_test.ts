@@ -8,6 +8,7 @@ import { lineText } from "./line_text.client.ts";
 // Runs the shipped script on a page with one numbered block and returns its document listeners.
 function listenersFor(hash: string): string[] {
   const listeners: string[] = [];
+  let started = false;
   const block = { dataset: { lines: "example" }, querySelectorAll: () => [] };
   const document = {
     querySelectorAll: (selector: string) =>
@@ -15,7 +16,10 @@ function listenersFor(hash: string): string[] {
     addEventListener: (type: string) => listeners.push(type),
   };
   const addEventListener = (type: string, listener: () => void) => {
-    if (type === "DOMContentLoaded") listener();
+    if (type === "contentready" && !started) {
+      started = true;
+      listener();
+    }
   };
   const script = inline(lineSelection, lineMenu, clipboardButton, lineText);
   new Function("document", "location", "addEventListener", script)(

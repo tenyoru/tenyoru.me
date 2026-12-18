@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 
 export function scrollbar() {
+  let controller = new AbortController();
+
   function addScrollbar(wrap: HTMLElement) {
     const pre = wrap.querySelector("pre")!;
     const bar = document.createElement("div");
@@ -49,18 +51,23 @@ export function scrollbar() {
 
     update();
     pre.addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update, { passive: true });
+    addEventListener("resize", update, {
+      passive: true,
+      signal: controller.signal,
+    });
     thumb.addEventListener("pointerdown", onThumbPointerDown);
     thumb.addEventListener("pointermove", onThumbPointerMove);
     thumb.addEventListener("lostpointercapture", onLostPointerCapture);
     bar.addEventListener("pointerdown", onBarPointerDown);
   }
 
-  function onDOMContentLoaded() {
+  function onContentReady() {
+    controller.abort();
+    controller = new AbortController();
     for (const wrap of document.querySelectorAll<HTMLElement>(".code")) {
       addScrollbar(wrap);
     }
   }
 
-  addEventListener("DOMContentLoaded", onDOMContentLoaded);
+  addEventListener("contentready", onContentReady);
 }

@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 
 export function confineSelection() {
-  function onDOMContentLoaded() {
+  function start() {
     let pointer: { x: number; y: number } | null = null;
     let source: HTMLElement | null = null;
 
@@ -109,5 +109,5 @@ export function confineSelection() {
     addEventListener("keydown", onKeyDown);
   }
 
-  addEventListener("DOMContentLoaded", onDOMContentLoaded);
+  addEventListener("contentready", start, { once: true });
 }

@@ -3,6 +3,7 @@ import footnote from "markdown-it-footnote";
 import taskLists from "markdown-it-task-lists";
 import { headings } from "./headings.ts";
 import { highlightCode, loadLanguages } from "./highlight.ts";
+import { SITE } from "../site.ts";
 
 type RenderEnv = { codeBlocks: number };
 
@@ -11,7 +12,6 @@ const md = new MarkdownIt({ html: true, typographer: true })
   .use(taskLists)
   .use(headings);
 
-const SITE = "https://tenyoru.me";
 md.renderer.rules.link_open = (tokens, idx, options, _env, self) => {
   const url = URL.parse(String(tokens[idx].attrGet("href")), SITE);
   const otherSite = url?.host && url.host !== new URL(SITE).host;

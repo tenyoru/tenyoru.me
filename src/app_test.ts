@@ -1,8 +1,10 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { disableSSG, toSSG } from "hono/ssg";
 import { app } from "./app.tsx";
+import { POSTS } from "./blog/posts.ts";
 import { CODE_BLOCKS } from "./code_blocks/mod.ts";
 import { HEADING_LINKS } from "./heading_links/mod.ts";
+import { homeSections } from "./home/mod.tsx";
 import { markdownToHtml } from "./markdown/mod.ts";
 
 // A page with no code block or heading, so the asset tests don't depend on what home.md holds.
@@ -16,12 +18,41 @@ Deno.test("the home page renders home.md", async () => {
   const markdown = await Deno.readTextFile(
     new URL("../content/home.md", import.meta.url),
   );
+  const { above, heading, below } = homeSections(
+    await markdownToHtml(markdown),
+  );
   const res = await app.request("/");
   assertEquals(res.status, 200);
-  assertStringIncludes(
-    await res.text(),
-    `<main>${await markdownToHtml(markdown)}</main>`,
-  );
+  const page = await res.text();
+  assert(heading, "home.md has no Blog heading");
+  assertStringIncludes(page, `<main class="home">${above}`);
+  assertStringIncludes(page, `${below}</main>`);
+});
+
+Deno.test("the live feed lists every post at both of its addresses", async () => {
+  for (const path of ["/index.xml", "/blog/index.xml"]) {
+    const res = await app.request(path);
+    assertEquals(res.status, 200);
+    const xml = await res.text();
+    for (const { slug } of POSTS) {
+      assertStringIncludes(
+        xml,
+        `<link>https://tenyoru.me/blog/${slug}/</link>`,
+      );
+    }
+  }
+});
+
+Deno.test("the live home page lists every post, and each opens", async () => {
+  const home = await (await app.request("/")).text();
+  assert(POSTS.length > 0);
+  for (const { slug } of POSTS) {
+    assertStringIncludes(home, `<a href="/blog/${slug}/">`);
+    const res = await app.request(`/blog/${slug}/`);
+    assertEquals(res.status, 200);
+    assertStringIncludes(await res.text(), '<h1 class="post-title">');
+  }
+  assertEquals((await app.request("/blog/missing/")).status, 404);
 });
 
 Deno.test("the style guide renders its Markdown in the live app", async () => {
@@ -51,7 +82,20 @@ Deno.test("the build writes only static HTML: no style guide, parser, or loaded 
   };
   const result = await toSSG(app, fs, { dir: "dist" });
   assert(result.success, String(result.error));
-  assertEquals([...written.keys()], ["dist/index.html"]);
+  const published = POSTS.filter(({ draft }) => !draft);
+  assertEquals(
+    [...written.keys()].sort(),
+    [
+      "dist/index.html",
+      "dist/index.xml",
+      "dist/blog/index.xml",
+      ...published.map(({ slug }) => `dist/blog/${slug}/index.html`),
+    ].sort(),
+  );
+  for (const { slug, draft } of POSTS) {
+    const listed = written.get("dist/index.html")!.includes(`/blog/${slug}/`);
+    assertEquals(listed, !draft, slug);
+  }
   for (const html of written.values()) {
     assert(!/<script[^>]*\ssrc=/.test(html), "a page loads an external script");
     assert(
@@ -79,6 +123,7 @@ for (
       const res = await app.request(path);
       assertEquals(res.status, 200);
       const html = await res.text();
+      assert(asset);
       assertEquals(html.includes(asset), expected);
     });
   }

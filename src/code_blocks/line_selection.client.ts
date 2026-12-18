@@ -9,12 +9,9 @@ export function lineSelection(
   button: typeof clipboardButton,
   lineText: typeof textOfLine,
 ) {
-  function onDOMContentLoaded() {
+  function start() {
     type LineRange = { pre: HTMLElement; from: number; to: number };
-    const blocks = [
-      ...document.querySelectorAll<HTMLElement>("pre[data-lines]"),
-    ];
-    if (!blocks.length) return;
+    let blocks: HTMLElement[] = [];
     let anchor: { pre: HTMLElement; lineNumber: number } | null = null;
     let drag: LineRange | null = null;
     let dragged = false;
@@ -164,7 +161,14 @@ export function lineSelection(
       history.pushState(null, "", location.pathname + location.search);
     }
 
-    fromHash();
+    function onContentReady() {
+      blocks = [...document.querySelectorAll<HTMLElement>("pre[data-lines]")];
+      anchor = drag = null;
+      fromHash();
+    }
+
+    onContentReady();
+    addEventListener("contentready", onContentReady);
     addEventListener("hashchange", fromHash);
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("pointermove", onPointerMove);
@@ -172,5 +176,5 @@ export function lineSelection(
     document.addEventListener("click", onClick);
   }
 
-  addEventListener("DOMContentLoaded", onDOMContentLoaded);
+  addEventListener("contentready", start, { once: true });
 }

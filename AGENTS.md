@@ -24,7 +24,11 @@ or ask the owner.
 
 - `src/app.tsx` holds the Hono app and its routes; `src/layout.tsx` the HTML around every page.
   The layout renders the body first and includes a feature's assets only where they are used.
-- `content/` holds the pages' Markdown; `content/home.md` is the home page (the `/` route).
+- `content/` holds the pages' Markdown; `content/home.md` is the home page (the `/` route) and
+  `content/blog/<slug>.md` the article at `/blog/<slug>/`. Each `##` heading in `home.md` starts a
+  section; the article list goes under `## Blog`. `src/content.ts` reads the front matter,
+  plain `key: value` lines: `title`, `date`, `description`, `side`, `draft`. The dev server shows
+  drafts, the build leaves them out; `sample.md` is the draft the tests open.
 - `static/` is served at the root as is: pictures and `.js` animations with what they
   import.
 - Each part of the page with its own styles and browser code is a folder whose `mod.ts` exports a
@@ -33,9 +37,21 @@ or ask the owner.
   - `src/page/`: the fixed page width, zoom (`zoom.client.ts`) and width handle (`box.client.ts`).
   - `src/selection/`: the custom text selection.
   - `src/heading_links/`: a `#` after a hovered heading; a click on it copies its address.
+  - `src/home/`: the home page's layout, a small label per section beside its content.
+  - `src/blog/`: the list of articles on the home page, the article page, and the RSS feed
+    (`feed.ts`), served at the old site's addresses `/index.xml` and `/blog/index.xml`. A long list scrolls
+    inside itself; `list_wheel.client.ts` turns it, since `.page`'s zoom slows the native wheel.
+  - `src/side/`: the right half of the window, set by a page's `side`: a picture, or a `.js` module
+    whose default export is `(panel, signal) => …`. A module and its imports load only once the
+    panel is seen; `signal` aborts when the reader leaves.
+  - `src/navigation/`: opens the site's own pages without a reload (Navigation API; browsers without
+    it load pages normally), flies an article's title between the list and the article, and fades
+    the rest in.
   - `src/code_blocks/`: copy button, scrollbar, line selection with its link/copy menu, and
     keeping a text selection inside the block it began in.
 - `src/theme.ts` owns tokens and plain-element styles.
+- Scripts that work on a page's content start on the window's `contentready` event, which fires on
+  the first load and after every page swap; `DOMContentLoaded` fires only once.
 - A `*.client.ts` file is browser code. It exports one function that uses nothing from outside
   itself, because `inline` ships the function's source text in the page; a shared helper is passed
   as an argument. Only `import type` is allowed. `src/feature_test.ts` checks that rule.

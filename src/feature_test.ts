@@ -1,10 +1,13 @@
 import { assert, assertEquals } from "@std/assert";
+import { BLOG } from "./blog/mod.tsx";
 import { CODE_BLOCKS } from "./code_blocks/mod.ts";
 import { inline } from "./feature.ts";
 import { HEADING_LINKS } from "./heading_links/mod.ts";
+import { NAVIGATION } from "./navigation/mod.ts";
 import { PAGE } from "./page/mod.ts";
 import { reload } from "./reload.client.ts";
 import { SELECTION } from "./selection/mod.ts";
+import { SIDE } from "./side/mod.tsx";
 
 async function* clientFiles(dir: URL): AsyncGenerator<URL> {
   for await (const entry of Deno.readDir(dir)) {
@@ -36,9 +39,13 @@ Deno.test("inlined client scripts are valid JavaScript", () => {
       SELECTION.script,
       CODE_BLOCKS.script,
       HEADING_LINKS.script,
+      BLOG.script,
+      SIDE.script,
+      NAVIGATION.script,
       inline(reload, "boot"),
     ]
   ) {
+    assert(script);
     new Function(script);
   }
 });
