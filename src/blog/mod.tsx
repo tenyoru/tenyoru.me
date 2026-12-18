@@ -38,15 +38,19 @@ export const PostList = ({ posts }: { posts: Post[] }) => (
   </>
 );
 
+export const HomeLink = () => (
+  <a href="/">
+    <svg class="post-arrow" viewBox="0 0 16 10" aria-hidden="true">
+      <path d="M16 5H1M5 1 1 5l4 4" />
+    </svg>
+    Home
+  </a>
+);
+
 export const PostPage = ({ post, html }: { post: Post; html: string }) => (
   <main>
     <p class="post-top">
-      <a href="/">
-        <svg class="post-arrow" viewBox="0 0 16 10" aria-hidden="true">
-          <path d="M16 5H1M5 1 1 5l4 4" />
-        </svg>
-        Home
-      </a>
+      <HomeLink />
       <PostDate date={post.date} />
     </p>
     <h1 class="post-title">{post.title}</h1>

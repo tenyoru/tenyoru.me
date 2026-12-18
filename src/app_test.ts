@@ -66,6 +66,12 @@ Deno.test("the style guide renders its Markdown in the live app", async () => {
   assertStringIncludes(html, "<kbd>Ctrl</kbd>");
 });
 
+Deno.test("an unknown address gets the not-found page with status 404", async () => {
+  const res = await app.request("/nowhere");
+  assertEquals(res.status, 404);
+  assertStringIncludes(await res.text(), "<h1>Page not found</h1>");
+});
+
 Deno.test("the build writes only static HTML: no style guide, parser, or loaded script", async () => {
   // An in-memory file system: toSSG reports every path and content it would write.
   const written = new Map<string, string>();
@@ -86,6 +92,7 @@ Deno.test("the build writes only static HTML: no style guide, parser, or loaded 
     [...written.keys()].sort(),
     [
       "dist/index.html",
+      "dist/404.html",
       "dist/index.xml",
       "dist/blog/index.xml",
       ...published.map(({ slug }) => `dist/blog/${slug}/index.html`),

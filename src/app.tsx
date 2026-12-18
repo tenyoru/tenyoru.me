@@ -1,7 +1,7 @@
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { disableSSG, isSSGContext, ssgParams } from "hono/ssg";
 import { feed } from "./blog/feed.ts";
-import { PostPage } from "./blog/mod.tsx";
+import { HomeLink, PostPage } from "./blog/mod.tsx";
 import { POSTS } from "./blog/posts.ts";
 import { readContent } from "./content.ts";
 import { Home } from "./home/mod.tsx";
@@ -48,6 +48,23 @@ app.get(
     );
   },
 );
+
+const notFound = (c: Context) =>
+  c.render(
+    <main>
+      <p class="post-top">
+        <HomeLink />
+      </p>
+      <h1>Page not found</h1>
+    </main>,
+    { title: "Page not found — tenyoru.me" },
+  );
+// Built as dist/404.html, which Cloudflare serves for an address it has no file for.
+app.get("/404", notFound);
+app.notFound((c) => {
+  c.status(404);
+  return notFound(c);
+});
 
 // disableSSG keeps this page out of dist/.
 app.get("/styleguide", disableSSG(), async (c) => {
