@@ -3,10 +3,10 @@ import { disableSSG, toSSG } from "hono/ssg";
 import { app } from "./app.tsx";
 import { POSTS } from "./blog/posts.ts";
 import { CODE_BLOCKS } from "./code_blocks/mod.ts";
+import { readContent } from "./content.ts";
 import { COPY_LINK } from "./copy_link/mod.ts";
 import { HEADING_LINKS } from "./heading_links/mod.ts";
 import { homeSections } from "./home/mod.tsx";
-import { markdownToHtml } from "./markdown/mod.ts";
 
 // A page with no code block or heading, so the asset tests don't depend on what home.md holds.
 app.get(
@@ -16,15 +16,13 @@ app.get(
 );
 
 Deno.test("the home page renders home.md", async () => {
-  const markdown = await Deno.readTextFile(
-    new URL("../content/home.md", import.meta.url),
-  );
-  const { above, heading, below } = homeSections(
-    await markdownToHtml(markdown),
-  );
+  const { meta, html } = await readContent("home");
+  const { above, heading, below } = homeSections(await html());
   const res = await app.request("/");
   assertEquals(res.status, 200);
   const page = await res.text();
+  assert(meta.side, "home.md sets no side");
+  assertStringIncludes(page, `<aside class="side" data-src="${meta.side}">`);
   assert(heading, "home.md has no Blog heading");
   assertStringIncludes(page, `<main class="home">${above}`);
   assertStringIncludes(page, `${below}</main>`);

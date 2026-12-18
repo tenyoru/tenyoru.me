@@ -1,3 +1,7 @@
+---
+side: /figure.js
+---
+
 ## About
 
 I'm Andrii. I turn ideas into things and thoughts into words
