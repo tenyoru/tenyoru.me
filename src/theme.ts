@@ -7,6 +7,7 @@ export const THEME_CSS = `
   --code-comment: #e6db8f; --code-string: #a3cf8e; --code-constant: #d295d4;
   --code-definition: #82b8ec; --code-error: #f8a59c;
   --code-bg: color-mix(in oklab, var(--text) 6%, var(--bg));
+  --code-inline: color-mix(in oklab, var(--text) 13%, var(--bg));
   --code-punctuation: color-mix(in oklab, var(--text) 55%, var(--bg));
   color-scheme: dark; background: var(--bg); color: var(--text); font-size: 20px;
   overflow-wrap: break-word; scrollbar-width: none;
@@ -55,6 +56,12 @@ a:focus-visible { outline: 0.08em solid var(--text); outline-offset: 0.08em; }
 @media (prefers-reduced-motion: reduce) { a { transition: none; } }
 ::selection, mark { background: var(--accent); color: var(--text); }
 pre { overflow-x: auto; }
+:not(pre) > code {
+  padding: 0.05em 0.25em; font-size: 0.85em; background: var(--code-inline);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+/* A fill would cover the underline, which is drawn on the link behind its text. */
+:is(a, u, ins) > code { padding: 0; background: none; }
 hr { border: none; border-top: 1px solid var(--muted); }
 .task-list-item { list-style: none; }
 .task-list-item-checkbox {
