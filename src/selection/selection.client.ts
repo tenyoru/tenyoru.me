@@ -16,7 +16,10 @@ export function selection() {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let node = root.nodeType === Node.TEXT_NODE ? root : walker.nextNode();
       for (; node; node = walker.nextNode()) {
-        if (!range.intersectsNode(node) || node.parentElement?.closest(".ln")) {
+        if (
+          !range.intersectsNode(node) ||
+          node.parentElement?.closest(".ln, button")
+        ) {
           continue;
         }
         if (only && !only.contains(node)) continue;

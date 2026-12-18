@@ -37,6 +37,7 @@ pre.shiki .line { display: inline-block; width: 100%; }
 }
 .code button:hover, .code button:focus-visible { color: var(--text); }
 .code > .copy {
+  -webkit-user-select: none; user-select: none;
   position: absolute; top: calc(1px + 0.25em); right: calc(1px + 0.5em); padding: 0;
   font-size: 0.6em; line-height: 1; opacity: 0; transition: opacity 0.3s;
 }
