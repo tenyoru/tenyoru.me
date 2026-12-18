@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Check
+        run: nix develop --no-pure-eval --command just check
+      - name: Build
+        run: nix develop --no-pure-eval --command just build
+
+  # Cloudflare builds and deploys the `deploy` branch, so it only ever gets commits that passed.
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Move the deploy branch to this commit
+        run: git push origin "$GITHUB_SHA:refs/heads/deploy"

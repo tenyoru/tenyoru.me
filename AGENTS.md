@@ -105,6 +105,12 @@ change would otherwise break (a browser quirk, an ordering). Prefer a clear name
 - The site runs on Cloudflare as a Worker that serves `dist/` (`cloudflare.config.ts`; an unknown
   address gets `404.html`), managed with `cf`, Cloudflare's CLI, run as `npx cf` (hence Node in
   the shell). `cf` has its own login, `cf auth login`. `just deploy` builds and uploads by hand.
+- Deploying needs no Cloudflare secret in GitHub. `.github/workflows/ci.yml` runs `just check` and
+  `just build` on pushes to `main` and on pull requests; when a push to `main` passes, it moves
+  the `deploy` branch to that commit. Cloudflare's Workers Builds watches `deploy`: build command
+  `sh cloudflare-build.sh` (its image has no Deno), deploy command
+  `npx --yes cf@1.1.0 deploy dist`. Those settings live in the Worker's build settings on
+  Cloudflare, not in this repository. Never commit to `deploy` by hand.
 
 ## Repository
 
