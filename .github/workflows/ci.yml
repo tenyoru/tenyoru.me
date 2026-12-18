@@ -22,15 +22,30 @@ jobs:
         run: nix develop --no-pure-eval --command just check
       - name: Build
         run: nix develop --no-pure-eval --command just build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 7
 
-  # Cloudflare builds and deploys the `deploy` branch, so it only ever gets commits that passed.
-  release:
+  # The only job that sees the Cloudflare token: it uploads the files the check job built.
+  deploy:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    environment: production
     steps:
       - uses: actions/checkout@v7
-      - name: Move the deploy branch to this commit
-        run: git push origin "$GITHUB_SHA:refs/heads/deploy"
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Deploy
+        run: npx --yes cf@1.1.0 deploy dist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: "false"
