@@ -20,6 +20,10 @@ up:
 build:
     {{ nix }} deno run --allow-read --allow-write=dist --allow-env=VSCODE_TEXTMATE_DEBUG src/build.ts
 
+# Builds, then uploads dist/ as the Worker in cloudflare.config.ts; `cf auth login` comes first.
+deploy: build
+    {{ nix }} npx --yes cf@1.1.0 deploy dist
+
 [positional-arguments]
 test *args:
     {{ nix }} deno test --allow-read --allow-env=VSCODE_TEXTMATE_DEBUG "$@"

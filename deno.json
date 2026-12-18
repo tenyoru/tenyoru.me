@@ -13,7 +13,7 @@
     "jsx": "precompile",
     "jsxImportSource": "hono/jsx"
   },
-  "exclude": [".devenv/", ".scratch/", "dist/"],
+  "exclude": [".cloudflare/", ".devenv/", ".scratch/", "dist/"],
   "fmt": {
     "proseWrap": "preserve",
     "exclude": ["content/styleguide.md"]

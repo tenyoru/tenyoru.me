@@ -10,6 +10,8 @@
 !devenv.nix
 !deno.json
 !deno.lock
+!cloudflare.config.ts
+!cloudflare-build.sh
 
 !src/
 !src/**/

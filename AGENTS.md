@@ -102,6 +102,9 @@ change would otherwise break (a browser quirk, an ordering). Prefer a clear name
   page reloads after each change. Its process-compose TUI needs a terminal; without one it exits with `open /dev/tty`.
 - `just build` writes the static site into `dist/` (ignored by Git).
 - `just check` is the gate: formatting (Deno, Nix), `deno lint`, types, tests, and the flake.
+- The site runs on Cloudflare as a Worker that serves `dist/` (`cloudflare.config.ts`; an unknown
+  address gets `404.html`), managed with `cf`, Cloudflare's CLI, run as `npx cf` (hence Node in
+  the shell). `cf` has its own login, `cf auth login`. `just deploy` builds and uploads by hand.
 
 ## Repository
 

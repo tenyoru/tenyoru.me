@@ -72,6 +72,13 @@ Deno.test("an unknown address gets the not-found page with status 404", async ()
   assertStringIncludes(await res.text(), "<h1>Page not found</h1>");
 });
 
+Deno.test("Cloudflare builds with the Deno version of the pinned shell", async () => {
+  const script = await Deno.readTextFile(
+    new URL("../cloudflare-build.sh", import.meta.url),
+  );
+  assertStringIncludes(script, `DENO_VERSION=${Deno.version.deno}\n`);
+});
+
 Deno.test("the build writes only static HTML: no style guide, parser, or loaded script", async () => {
   // An in-memory file system: toSSG reports every path and content it would write.
   const written = new Map<string, string>();

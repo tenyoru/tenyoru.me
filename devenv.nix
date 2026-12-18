@@ -6,6 +6,7 @@
   packages = with pkgs; [
     just
     nixfmt
+    nodejs # runs `cf`, Cloudflare's CLI, for `just deploy`
   ];
 
   # `just up` (devenv up): the live app, restarting when a file it imports changes.
